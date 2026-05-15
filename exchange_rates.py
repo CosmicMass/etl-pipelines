@@ -1,5 +1,5 @@
 import httpx
-from prefect import flow, task
+from prefect import flow, task, get_run_logger
 from datetime import datetime
 
 @task
@@ -24,10 +24,11 @@ def parse_rates(xlm_text: str):
 
 @task
 def report_rates(rates: dict):
+    logger = get_run_logger()
     today = datetime.now().strftime("%d.%m.%Y")
-    print(f"\n📊 TCMB Döviz Kurları - {today}")
-    print(f"USD: {rates.get('USD', 'N/A')} TL")
-    print(f"EUR: {rates.get('EUR', 'N/A')} TL")
+    logger.info(f"TCMB Doviz Kurlari - {today}")
+    logger.info(f"USD: {rates.get('USD', 'N/A')} TL")
+    logger.info(f"EUR: {rates.get('EUR', 'N/A')} TL")
 
 @flow(name="exchange_rates")
 def exchange_rates_flow():
