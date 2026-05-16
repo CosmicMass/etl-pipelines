@@ -31,11 +31,34 @@ def report_rates(rates: dict):
     logger.info(f"USD: {rates.get('USD', 'N/A')} TL")
     logger.info(f"EUR: {rates.get('EUR', 'N/A')} TL")
 
+@task
+def save_rates(rates: dict):
+    import csv
+    from pathlib import Path
+
+    today = datetime.now().strftime("%Y-%m-%d")
+    file_path = Path(f"exchange_rates_{today}.csv")
+
+    if file_path.exists():
+        logger = get_run_logger()
+        logger.info(f"File {file_path} already exists. Skipping save.")
+        return
+    
+    with open(file_path, mode="w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=["date", "USD", "EUR"])
+        writer.writeheader()
+        writer.writerow({
+            "date": today,
+            "USD": rates.get("USD", "N/A"),
+            "EUR": rates.get("EUR", "N/A")
+        })
+
 @flow(name="exchange_rates")
 def exchange_rates_flow():
     xlm_text = fetch_exchange_rates()
     rates = parse_rates(xlm_text)
     report_rates(rates)
+    save_rates(rates)
 
 if __name__ == "__main__":
     exchange_rates_flow()
