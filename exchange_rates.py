@@ -17,8 +17,9 @@ def parse_rates(xlm_text: str):
     for currency in root.findall("Currency"):
         code = currency.get("CurrencyCode")
         if code in ["USD", "EUR"]:
-            forex_selling = currency.find("ForexSelling").text
-            rates[code] = float(forex_selling)
+            element = currency.find("ForexSelling")
+            if element is not None and element.text is not None:
+                rates[code] = float(element.text)
 
     return rates
 
